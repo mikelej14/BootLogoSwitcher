@@ -1,0 +1,8 @@
+node_modules/
+dist/
+build/
+clean-build.bat
+*.log
+*.tmp
+*.bak
+.DS_Store

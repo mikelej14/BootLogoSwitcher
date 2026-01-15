@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boot Logo Switcher</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="title-section">
+                    <h1>Boot Logo Switcher</h1>
+                    <p>OpenCentauri Boot Logo Management</p>
+                    <small>Select, upload, and deploy custom boot logos to your OpenCentauri 3D printer</small>
+                    <button id="howItWorksBtn" class="how-it-works-btn">
+                        ℹ️ How it Works
+                    </button>
+                </div>
+                <div class="connection-config">
+                    <div class="connection-header">
+                        <span class="connection-title">Connection Settings</span>
+                        <button id="minimizeBtn" class="minimize-btn" style="display: none;">
+                            ✕
+                        </button>
+                    </div>
+                    <div class="scanner-section">
+                        <button id="scanBtn" class="scan-btn">
+                            🔍 Scan for Printers
+                        </button>
+                        <div id="printerList" class="printer-list" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="manual-section">
+                        <div class="section-divider">
+                            <span>or enter manually</span>
+                        </div>
+                        <div class="connection-row">
+                            <div class="input-group">
+                                <label for="printerIP">IP Address:</label>
+                                <input type="text" id="printerIP" placeholder="192.168.1.100" value="">
+                            </div>
+                            <div class="input-group">
+                                <label for="username">Username:</label>
+                                <input type="text" id="username" placeholder="root" value="root">
+                            </div>
+                            <div class="input-group">
+                                <label for="password">Password:</label>
+                                <input type="password" id="password" placeholder="Password" value="OpenCentauri">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="connection-controls">
+                        <button id="connectBtn" class="connect-btn">
+                            Connect to Printer
+                        </button>
+                        <div class="connection-status" id="connectionStatus">
+                            Scan for printers or enter details manually
+                        </div>
+                        <button id="toggleConnectionBtn" class="toggle-connection-btn" style="display: none;">
+                            ⚙️ Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="logo-grid" id="logoGrid">
+                <!-- Logo options will be populated here -->
+            </div>
+
+            <div class="selected-info" id="selectedInfo" style="display: none;">
+                <h3>Selected Logo:</h3>
+                <div class="selected-preview">
+                    <img id="selectedImage" src="" alt="Selected logo">
+                    <div class="selected-details">
+                        <p><strong>File:</strong> <span id="selectedName"></span></p>
+                        <p><strong>Action:</strong> Execute <code>/bootlogos/swap.sh <span id="selectedCommand"></span></code></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <div class="action-row">
+                    <button id="uploadBtn" class="upload-btn">
+                        Add Custom Logo
+                    </button>
+                    <button id="executeBtn" class="execute-btn" disabled>
+                        Deploy to OpenCentauri Printer
+                    </button>
+                </div>
+            </div>
+
+            <div class="status" id="status">
+                <p>Choose a boot logo from the grid above, then deploy it to your OpenCentauri printer...</p>
+            </div>
+        </main>
+
+        <footer>
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <span>Connecting to printer...</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- How it Works Modal -->
+    <div id="howItWorksModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>How it Works</h2>
+                <button class="modal-close" id="closeHowItWorks">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="info-section">
+                    <h3>🔄 Automatic Sync</h3>
+                    <p>When you connect to your OpenCentauri printer, the application automatically syncs logos:</p>
+                    <ul>
+                        <li><strong>What you see is what's on the printer</strong> - The logo grid displays all boot logos currently stored on your printer's <code>/bootlogos/</code> directory</li>
+                        <li><strong>Missing logos are downloaded</strong> - Any logos found on the printer but not in local storage are automatically downloaded</li>
+                        <li><strong>Full synchronization</strong> - The application keeps your local collection in sync with the printer</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>📤 Adding Custom Logos</h3>
+                    <p>When you add a custom logo:</p>
+                    <ul>
+                        <li><strong>Automatic processing</strong> - Your image is automatically resized to 480x272 pixels and converted to BMP format</li>
+                        <li><strong>Uploaded to printer</strong> - The processed logo is immediately uploaded to your printer's <code>/bootlogos/</code> directory via SFTP</li>
+                        <li><strong>Ready to deploy</strong> - Once uploaded, the logo appears in the grid and can be deployed immediately</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>🚀 Deploying Logos</h3>
+                    <p>When you deploy a logo:</p>
+                    <ul>
+                        <li><strong>SSH connection</strong> - The application connects to your printer via SSH (port 22)</li>
+                        <li><strong>Script execution</strong> - Executes <code>/bootlogos/swap.sh [logo-name]</code> on the printer</li>
+                        <li><strong>Automatic reboot</strong> - The printer automatically reboots to apply the new boot logo</li>
+                        <li><strong>30-60 second downtime</strong> - The printer will be unavailable during the reboot process</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>🔧 Technical Details</h3>
+                    <ul>
+                        <li><strong>Image format:</strong> BMP, 480x272 pixels, 24-bit RGB, exactly 391,734 bytes</li>
+                        <li><strong>Connection:</strong> SSH (port 22) with SFTP for file transfers</li>
+                        <li><strong>Default credentials:</strong> root / OpenCentauri</li>
+                        <li><strong>Logo location:</strong> <code>/bootlogos/*.bmp</code> on the printer</li>
+                        <li><strong>Swap script:</strong> <code>/bootlogos/swap.sh</code> handles the logo switching</li>
+                        <li><strong>Network scan:</strong> Fast UDP/TCP scan on common IP ranges (192.168.1.x, 192.168.0.x, 10.0.0.x)</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>💡 Tips</h3>
+                    <ul>
+                        <li>Use the scan feature to automatically discover OpenCentauri printers on your network</li>
+                        <li>Custom logos are processed automatically - just select any image format (PNG, JPG, BMP, etc.)</li>
+                        <li>Logos are synced every time you connect - your local collection stays up to date</li>
+                        <li>Deleting a logo removes it from both the printer and local storage</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-ok-btn" id="okHowItWorks">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
