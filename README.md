@@ -7,9 +7,10 @@ A professional GUI application for managing boot logos on OpenCentauri 3D printe
 - 🎨 **Smart Image Processing** - Automatically converts any image format to OpenCentauri specs
 - 🖼️ **Visual Logo Management** - Thumbnail grid of available logos
 - 📡 **Configurable Connection** - Custom IP, username, and password fields
-- 🔄 **Dynamic Logo Loading** - Scans printer's `/bootlogos/` directory
+- 🔍 **Find Printer** - Scan the network to auto-discover OpenCentauri printers
+- 🔄 **Dynamic Logo Sync** - Pulls available logos from the printer’s `/bootlogos/` directory
 - 🚀 **One-Click Deployment** - Uses existing OpenCentauri `swap.sh` script
-- 🌙 **Dark Theme** - Professional CentauriLiquid-style interface
+- 🌙 **Dark Theme** - Clean, modern dark interface
 - ⚠️ **Confirmation Dialogs** - Warns before printer restart
 - 📏 **Auto-Resize/Convert** - Any image → 480x272 BMP (391734 bytes)
 
